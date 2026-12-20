@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Password</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 300px;
+        }
+        h2 { text-align: center; color: #333333; margin-bottom: 20px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #555555; font-weight: bold; }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover { background-color: #d35400; }
+        .links { text-align: center; margin-top: 15px; font-size: 14px; }
+        .links a { color: #4A90E2; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Reset Password</h2>
+        
+        <form onsubmit="resetPassword(event)">
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter your username" required>
+            </div>
+
+            <div class="input-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" placeholder="Enter new password" required>
+            </div>
+
+            <button type="submit">Update Password</button>
+        </form>
+
+        <div class="links">
+            <a href="login.html">Back to Login</a>
+        </div>
+    </div>
+
+    <script>
+        async function getUsers() {
+            const saved = localStorage.getItem("studentUsers");
+            if (saved) return JSON.parse(saved);
+
+            const response = await fetch("users.json");
+            const data = await response.json();
+            localStorage.setItem("studentUsers", JSON.stringify(data));
+            return data;
+        }
+
+        async function resetPassword(event) {
+            event.preventDefault();
+            const username = document.getElementById("username").value.trim();
+            const newPassword = document.getElementById("newPassword").value;
+
+            const users = await getUsers();
+            const user = users.find(u => u.username === username);
+
+            if (!user) {
+                alert("Username not found!");
+                return;
+            }
+
+            user.password = newPassword;
+            localStorage.setItem("studentUsers", JSON.stringify(users));
+
+            alert("Password updated! Log in with your new password.");
+            window.location.href = "login.html";
+        }
+    </script>
+
+</body>
+</html>

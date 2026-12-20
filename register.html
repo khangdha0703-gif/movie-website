@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 300px;
+        }
+        h2 { text-align: center; color: #333333; margin-bottom: 20px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #555555; font-weight: bold; }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .error-text {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover { background-color: #27ae60; }
+        .links { text-align: center; margin-top: 15px; font-size: 14px; }
+        .links a { color: #4A90E2; text-decoration: none; }
+        .links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Create Account</h2>
+        
+        <form onsubmit="registerUser(event)">
+            <div class="input-group">
+                <label for="newUsername">New Username</label>
+                <input type="text" id="newUsername" placeholder="Choose a username" required>
+            </div>
+
+            <div class="input-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" placeholder="Choose a password" required>
+            </div>
+
+            <div class="input-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Re-enter password" required>
+                <div id="matchError" class="error-text">Passwords do not match!</div>
+            </div>
+
+            <button type="submit">Register</button>
+        </form>
+
+        <div class="links">
+            <a href="login.html">Back to Login</a>
+        </div>
+    </div>
+
+    <script>
+        async function getUsers() {
+            const saved = localStorage.getItem("studentUsers");
+            if (saved) return JSON.parse(saved);
+
+            const response = await fetch("users.json");
+            const data = await response.json();
+            localStorage.setItem("studentUsers", JSON.stringify(data));
+            return data;
+        }
+
+        async function registerUser(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById("newUsername").value.trim();
+            const password = document.getElementById("newPassword").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+            const errorBox = document.getElementById("matchError");
+
+            // 1. Check if both passwords match before doing anything else
+            if (password !== confirmPassword) {
+                errorBox.style.display = "block";
+                document.getElementById("confirmPassword").style.borderColor = "#e74c3c";
+                return; // Stop the function so bad data is never saved
+            } else {
+                errorBox.style.display = "none";
+                document.getElementById("confirmPassword").style.borderColor = "#cccccc";
+            }
+
+            const users = await getUsers();
+
+            // 2. Prevent duplicate usernames
+            if (users.some(u => u.username === username)) {
+                alert("That username is already taken!");
+                return;
+            }
+
+            // 3. Save valid user and return to login
+            users.push({ username: username, password: password });
+            localStorage.setItem("studentUsers", JSON.stringify(users));
+
+            alert("Account created! You can now log in.");
+            window.location.href = "login.html";
+        }
+    </script>
+
+</body>
+</html>

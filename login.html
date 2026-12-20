@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 300px;
+        }
+        h2 { text-align: center; color: #333333; margin-bottom: 20px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #555555; font-weight: bold; }
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .remember-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #555555;
+        }
+        .remember-group input {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+        .remember-group label {
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-primary { background-color: #4A90E2; color: white; }
+        .btn-primary:hover { background-color: #357ABD; }
+        .btn-secondary { background-color: #2ecc71; color: white; }
+        .btn-secondary:hover { background-color: #27ae60; }
+        .links {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .links a { color: #4A90E2; text-decoration: none; }
+        .links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Welcome Back</h2>
+        
+        <form onsubmit="checkLogin(event)">
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter username" required>
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter password" required>
+            </div>
+
+            <div class="remember-group">
+                <input type="checkbox" id="rememberMe">
+                <label for="rememberMe">Remember Me</label>
+            </div>
+
+            <button type="submit" class="btn-primary">Log In</button>
+            <button type="button" class="btn-secondary" onclick="window.location.href='register.html'">Create Account</button>
+        </form>
+
+        <div class="links">
+            <a href="forgot.html">Forgot Password?</a>
+        </div>
+    </div>
+
+    <script>
+        // Auto-fill username if "Remember Me" was checked previously
+        window.onload = function() {
+            const rememberedUser = localStorage.getItem("rememberedUsername");
+            if (rememberedUser) {
+                document.getElementById("username").value = rememberedUser;
+                document.getElementById("rememberMe").checked = true;
+            }
+        };
+
+        async function getUsers() {
+            const saved = localStorage.getItem("studentUsers");
+            if (saved) return JSON.parse(saved);
+
+            const response = await fetch("users.json");
+            const data = await response.json();
+            localStorage.setItem("studentUsers", JSON.stringify(data));
+            return data;
+        }
+
+        async function checkLogin(event) {
+            event.preventDefault();
+            const enteredUser = document.getElementById("username").value.trim();
+            const enteredPass = document.getElementById("password").value;
+            const remember = document.getElementById("rememberMe").checked;
+
+            try {
+                const users = await getUsers();
+                const match = users.find(u => u.username === enteredUser && u.password === enteredPass);
+
+                if (match) {
+                    if (remember) {
+                        localStorage.setItem("rememberedUsername", enteredUser);
+                    } else {
+                        localStorage.removeItem("rememberedUsername");
+                    }
+                    alert("Login successful! Welcome, " + match.username);
+                    window.location.href = "./home.html";
+                    localStorage.setItem("loggedInUser", enteredUser);
+                } else {
+                    alert("Wrong username or password.");
+                }
+            } catch (error) {
+                alert("Error loading users.json. Open with VS Code Live Server!");
+            }
+        }
+    </script>
+
+</body>
+</html>

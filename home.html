@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Movie Hub</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #14181f;
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Main Page Layout (Sidebar + Content) */
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 260px;
+      background-color: #1f2630;
+      padding: 25px 20px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.4);
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: #4A90E2;
+      margin-bottom: 10px;
+    }
+
+    .welcome-text {
+      font-size: 14px;
+      color: #cccccc;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #2c3545;
+    }
+
+    /* Popular Hot Movies Section */
+    .hot-movies-section {
+      flex: 1;
+    }
+
+    .hot-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #ff6b6b;
+      margin: 0 0 15px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hot-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hot-item {
+      background-color: #262f3d;
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.2s;
+    }
+
+    .hot-item:hover {
+      background-color: #303b4d;
+      transform: translateX(4px);
+    }
+
+    .hot-icon {
+      font-size: 24px;
+    }
+
+    .hot-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hot-name {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .hot-tag {
+      font-size: 11px;
+      color: #f39c12;
+      margin-top: 2px;
+    }
+
+    /* Log Out Button at Bottom Left */
+    .btn-logout {
+      width: 100%;
+      padding: 10px 15px;
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+    .btn-logout:hover {
+      background-color: #c0392b;
+    }
+
+    /* Main Content Area */
+    main {
+      flex: 1;
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 0 30px;
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      border-left: 4px solid #4A90E2;
+      padding-left: 10px;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .movie-card {
+      background-color: #1f2630;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .poster {
+      height: 150px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 50px;
+      background: linear-gradient(135deg, #2c3e50, #4A90E2);
+    }
+
+    .movie-info {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .movie-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 0 0 8px 0;
+    }
+
+    .movie-genre {
+      font-size: 13px;
+      color: #aaaaaa;
+      margin-bottom: 12px;
+    }
+
+    .btn-watch {
+      width: 100%;
+      padding: 8px;
+      background-color: #2ecc71;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: auto;
+    }
+
+    .btn-watch:hover {
+      background-color: #27ae60;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">🎬 KidFlix</div>
+      <div class="welcome-text">
+        Welcome, <strong id="welcomeUser">Student</strong>!
+      </div>
+
+      <!-- Popular Hot Movies -->
+      <div class="hot-movies-section">
+        <h3 class="hot-title">🔥 Popular Hot Movies</h3>
+        <ul class="hot-list">
+          <li class="hot-item" onclick="watchMovie('Hot movies!')">
+            <span class="hot-icon">🚀</span>
+            <div class="hot-details">
+              <span class="hot-name">Hot Movies of December 2026</span>
+              <span class="hot-tag">#1 Trending</span>
+            </div>
+          </li>
+          <li class="hot-item" onclick="watchMovie('Fan Favorites movie!')">
+            <span class="hot-icon">🐉</span>
+            <div class="hot-details">
+              <span class="hot-name">Favorite movies</span>
+              <span class="hot-tag">#2 Hot Pick</span>
+            </div>
+          </li>
+          <li class="hot-item" onclick="watchMovie('Upcoming releases!')">
+            <span class="hot-icon">🦖</span>
+            <div class="hot-details">
+              <span class="hot-name">Mini-series/spinoffs</span>
+              <span class="hot-tag">#3 Fan Favorite</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Log Out on the Left -->
+      <button class="btn-logout" onclick="logout()">Log Out</button>
+    </aside>
+
+    <!-- Main Movie Grid -->
+    <main>
+      <h2>Featured Movies</h2>
+      <div class="movie-grid" id="movie-list">
+        <div class="movie-card">
+          <div class="poster">🚀</div>
+          <div class="movie-info">
+            <div class="movie-title">hot movies!</div>
+            <div class="movie-genre">Sci-Fi • Adventure</div>
+            <button class="btn-watch" onclick="watchMovie('hot movies!')">▶ Watch Trailer</button>
+          </div>
+        </div>
+
+        <div class="movie-card">
+          <div class="poster">🦖</div>
+          <div class="movie-info">
+            <div class="movie-title">Dino Island</div>
+            <div class="movie-genre">Action • Family</div>
+            <button class="btn-watch" onclick="watchMovie('fan favorites!')">▶ Watch Trailer</button>
+          </div>
+        </div>
+
+        <div class="movie-card">
+          <div class="poster">🤖</div>
+          <div class="movie-info">
+            <div class="movie-title">Robo Buddy</div>
+            <div class="movie-genre">Comedy • Tech</div>
+            <button class="btn-watch" onclick="watchMovie('upcoming releases!')">▶ Watch Trailer</button>
+          </div>
+        </div>
+
+        <div class="movie-card">
+          <div class="poster">🐉</div>
+          <div class="movie-info">
+            <div class="movie-title">Dragon Academy</div>
+            <div class="movie-genre">Fantasy • Magic</div>
+            <button class="btn-watch" onclick="watchMovie('Dragon Academy')">▶ Watch Trailer</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>
